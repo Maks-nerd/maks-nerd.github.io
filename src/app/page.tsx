@@ -11,7 +11,7 @@ export default function Root() {
         <Link href="/en/" className="underline">English</Link> · <Link href="/uk/" className="underline">Українська</Link>
       </p>
       <Script id="lang-redirect" strategy="beforeInteractive">
-        {`(function(){try{var s=localStorage.getItem('lang');var l=s||((navigator.language||'').toLowerCase().indexOf('uk')===0?'uk':'en');location.replace('/'+l+'/'+location.hash);}catch(e){location.replace('/en/');}})();`}
+        {`(function(){try{var s=localStorage.getItem('lang');var b=(navigator.language||'').toLowerCase();var l=s||(b.indexOf('uk')===0||b.indexOf('ru')===0?'uk':'en');location.replace('/'+l+'/'+location.hash);}catch(e){location.replace('/en/');}})();`}
       </Script>
     </main>
   );
