@@ -49,7 +49,16 @@ export function switchLang(lang: Lang) {
   try {
     localStorage.setItem("lang", next);
   } catch {}
-  location.href = langHref(lang) + location.hash;
+  location.href = langHref(lang) + currentSection();
+}
+
+// the section on screen right now, not a stale #hash from an earlier click
+function currentSection() {
+  let id = "";
+  for (const el of document.querySelectorAll<HTMLElement>("main section[id]")) {
+    if (el.getBoundingClientRect().top <= window.innerHeight * 0.35) id = el.id;
+  }
+  return id ? `#${id}` : "";
 }
 
 /* ---------- theme ---------- */

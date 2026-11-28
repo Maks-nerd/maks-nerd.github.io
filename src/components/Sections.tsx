@@ -377,12 +377,13 @@ export function Contact({ d, lang }: { d: Dict; lang: Lang }) {
               {word.split("").map((ch, ci) => (
                 <motion.span
                   key={ci}
-                  className="inline-block"
+                  // colour on hover is plain CSS: motion would freeze the old theme's colour on the letter after it
+                  className="inline-block transition-colors duration-300 hover:text-cyan"
                   initial={{ opacity: 0, y: 40, rotate: 8 }}
                   whileInView={{ opacity: 1, y: 0, rotate: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: (offset + ci) * 0.025, duration: 0.6, ease }}
-                  whileHover={{ y: -12, color: "#2ee6d6" }}
+                  whileHover={{ y: -12 }}
                 >
                   {ch}
                 </motion.span>

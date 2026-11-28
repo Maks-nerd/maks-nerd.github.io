@@ -22,6 +22,26 @@ export default function Site({ lang }: { lang: Lang }) {
     } catch {}
   }, [lang]);
 
+  // Once an anchor has done its job, drop it from the URL. A leftover #about made the browser jump
+  // back to that section later (theme switch, language switch, reload).
+  useEffect(() => {
+    let t = 0;
+    const clear = () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => {
+        if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      }, 1200);
+    };
+    if (document.readyState === "complete") clear();
+    else window.addEventListener("load", clear, { once: true });
+    window.addEventListener("hashchange", clear);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("load", clear);
+      window.removeEventListener("hashchange", clear);
+    };
+  }, []);
+
   // Smooth inertial scroll for mouse wheels. Touch keeps native scrolling, which phones do best.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
