@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# maks-nerd.github.io
 
-## Getting Started
+Personal site of Maksym Kalishenko, web tech lead and senior full-stack engineer.
 
-First, run the development server:
+Live: https://maks-nerd.github.io
+
+## What's inside
+
+- **Hero that compiles itself.** Scroll and a scanline turns the source code of the page into the rendered UI.
+- WebGL aurora background written as a single fragment shader, rendered at half resolution so phones stay cool.
+- Word-by-word scroll reveal, counters, magnetic buttons, custom cursor, spotlight cards, marquees.
+- ⌘K command palette that becomes a draggable bottom sheet on phones, plus a thumb-friendly dock.
+- English and Ukrainian, static pages for both (`/en/`, `/uk/`).
+- Respects `prefers-reduced-motion`.
+
+## Stack
+
+Next.js (static export), React 19, TypeScript, Tailwind CSS 4, Motion, Lenis. Deployed to GitHub Pages by GitHub Actions on every push to `main`.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Content for both languages lives in `src/content.ts`.
