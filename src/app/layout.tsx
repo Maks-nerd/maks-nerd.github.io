@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Playfair_Display, Roboto } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin", "cyrillic"], variable: "--font-mono", display: "swap" });
-const serif = Playfair_Display({ subsets: ["latin", "cyrillic"], style: ["italic"], weight: ["400", "500"], variable: "--font-serif", display: "swap" });
-// only for the 2019 Material era
-const roboto = Roboto({ subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-roboto", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://maks-nerd.github.io"),
@@ -16,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121211",
+  themeColor: "#07070b",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -24,12 +21,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} ${serif.variable} ${roboto.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* pick the theme before the first paint: saved choice, otherwise the system setting */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#f2efe7'}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(t==='light'){var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#f5f4fa'}}catch(e){}})();`,
           }}
         />
       </head>

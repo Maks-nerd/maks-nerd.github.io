@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # monthly rebuild so build-time text (meta description, social preview) catches up with the live experience count
+  # monthly rebuild so build-time text (meta description) catches up with the live experience count
   schedule:
     - cron: "0 6 1 * *"
 

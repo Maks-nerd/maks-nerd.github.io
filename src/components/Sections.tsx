@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
+import { animate, motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Dict, Lang } from "@/content";
-import { LINKS, SKILLS } from "@/content";
+import { LINKS, SKILLS, withYears } from "@/content";
+import { useYears } from "./useYears";
 import Magnetic from "./Magnetic";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -42,6 +43,182 @@ function Title({ children }: { children: string }) {
         </span>
       ))}
     </motion.h2>
+  );
+}
+
+/* ---------- About: words light up while you scroll ---------- */
+function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<number> }) {
+  const o = useTransform(p, [i / n, (i + 1) / n], [0.15, 1]);
+  return (
+    <motion.span style={{ opacity: o }} className="mr-[0.28em] inline-block">
+      {w}
+    </motion.span>
+  );
+}
+
+function Counter({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const num = parseInt(value, 10);
+  const suffix = value.replace(String(num), "");
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    const c = animate(0, num, { duration: 1.4, ease: "easeOut", onUpdate: (x) => setV(Math.round(x)) });
+    return () => c.stop();
+  }, [inView, num]);
+  return (
+    <span ref={ref}>
+      {v}
+      {suffix}
+    </span>
+  );
+}
+
+export function About({ d }: { d: Dict }) {
+  const years = useYears();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
+  const words = withYears(d.about.text, years).split(" ");
+  return (
+    <section id="about" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-28 md:py-40">
+      <Label>{d.about.label}</Label>
+      <p ref={ref} className="text-2xl font-medium leading-snug md:text-4xl md:leading-tight">
+        {words.map((w, i) => (
+          <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} />
+        ))}
+      </p>
+      <div className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {d.about.stats.map((s, i) => (
+          <motion.div
+            key={s.label}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.08, duration: 0.6, ease }}
+            whileTap={{ scale: 0.97 }}
+            className="glass rounded-3xl p-5 md:p-6"
+          >
+            <div className="grad-text text-4xl font-bold md:text-5xl">
+              <Counter value={withYears(s.value, years)} />
+            </div>
+            <div className="mt-2 text-sm text-muted">{s.label}</div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Work: vertical timeline on desktop, swipeable cards on phones ---------- */
+export function Work({ d }: { d: Dict }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  return (
+    <section id="work" className="scroll-mt-24 py-24 md:py-36">
+      <div className="mx-auto max-w-6xl px-5">
+        <Label>{d.work.label}</Label>
+        <div className="flex items-end justify-between gap-4">
+          <Title>{d.work.title}</Title>
+          <span className="font-mono text-xs text-muted md:hidden">{d.work.swipe} →</span>
+        </div>
+      </div>
+
+      {/* phones: snap carousel */}
+      <div
+        ref={track}
+        className="noscroll mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:hidden"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setActive(Math.round(el.scrollLeft / (el.clientWidth * 0.86)));
+        }}
+      >
+        {d.work.jobs.map((j, i) => (
+          <motion.article
+            key={j.company}
+            initial={{ opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.05, ease }}
+            className="glass relative w-[86vw] shrink-0 snap-center overflow-hidden rounded-3xl p-6"
+          >
+            <div className="absolute -right-6 -top-8 font-mono text-[120px] font-bold leading-none text-ink/[0.04]">0{i + 1}</div>
+            <p className="font-mono text-xs text-cyan">{j.period}</p>
+            <h3 className="mt-3 text-2xl font-bold">{j.company}</h3>
+            <p className="text-sm text-muted">
+              {j.role} · {j.place}
+            </p>
+            <ul className="mt-5 space-y-2 text-sm text-fg/85">
+              {j.points.map((pt) => (
+                <li key={pt} className="flex gap-2">
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-violet" />
+                  {pt}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {j.stack.map((s) => (
+                <span key={s} className="rounded-full bg-ink/5 px-2.5 py-1 font-mono text-[11px] text-muted">
+                  {s}
+                </span>
+              ))}
+            </div>
+          </motion.article>
+        ))}
+      </div>
+      <div className="mt-2 flex justify-center gap-1.5 md:hidden">
+        {d.work.jobs.map((_, i) => (
+          <motion.span key={i} className="h-1.5 rounded-full bg-fg" animate={{ width: i === active ? 22 : 6, opacity: i === active ? 1 : 0.3 }} />
+        ))}
+      </div>
+
+      {/* desktop: rows that open on hover */}
+      <div className="mx-auto mt-16 hidden max-w-6xl px-5 md:block">
+        {d.work.jobs.map((j) => (
+          <motion.article
+            key={j.company}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-10% 0px" }}
+            transition={{ duration: 0.6, ease }}
+            className="group grid grid-cols-[160px_1fr_auto] gap-8 border-t border-line py-10 transition-colors hover:border-fg/30"
+            data-cursor
+          >
+            <p className="font-mono text-sm text-muted transition-colors group-hover:text-cyan">{j.period}</p>
+            <div>
+              <h3 className="text-3xl font-bold transition-transform duration-500 group-hover:translate-x-2">{j.company}</h3>
+              <p className="mt-1 text-muted">{j.role}</p>
+              <div className="grid grid-rows-[0fr] opacity-60 transition-all duration-500 ease-out group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                <ul className="overflow-hidden">
+                  {j.points.map((pt) => (
+                    <li key={pt} className="mt-3 flex gap-3 text-fg/85">
+                      <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-violet" />
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="flex max-w-[260px] flex-wrap content-start justify-end gap-1.5">
+              {j.stack.map((s) => (
+                <span key={s} className="rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-muted transition group-hover:border-violet/50 group-hover:text-fg">
+                  {s}
+                </span>
+              ))}
+            </div>
+          </motion.article>
+        ))}
+        <div className="grid grid-cols-[160px_1fr] gap-8 border-y border-line py-8 text-muted">
+          <p className="font-mono text-sm">{d.work.earlier}</p>
+          <p>{d.work.earlierText}</p>
+        </div>
+      </div>
+      <p className="mx-5 mt-8 rounded-3xl border border-line p-5 text-sm text-muted md:hidden">
+        <span className="font-mono text-xs text-cyan">{d.work.earlier}</span>
+        <br />
+        {d.work.earlierText}
+      </p>
+    </section>
   );
 }
 

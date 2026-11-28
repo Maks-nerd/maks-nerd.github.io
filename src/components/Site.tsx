@@ -4,13 +4,11 @@ import Lenis from "lenis";
 import { useEffect, useState } from "react";
 import { DICT, LINKS, type Lang } from "@/content";
 import { CommandPalette, Header, MobileDock, ProgressBar } from "./Chrome";
+import CodeHero from "./CodeHero";
 import Cursor from "./Cursor";
-import Eras from "./Eras";
-import Intro from "./Intro";
-import NowEditor from "./NowEditor";
-import { AiTerminal, Contact, Highlights, Skills } from "./Sections";
+import { About, AiTerminal, Contact, Highlights, Skills, Work } from "./Sections";
+import ShaderBg from "./ShaderBg";
 import { useThisYear } from "./useYears";
-import YearHud from "./YearHud";
 
 export default function Site({ lang }: { lang: Lang }) {
   const d = DICT[lang];
@@ -43,31 +41,29 @@ export default function Site({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     console.log(
-      "%cHey, fellow developer 👋%c\nEvery era on this page is plain React + CSS. Press ⌘K (or Ctrl+K) anywhere.\nSource: " + LINKS.source,
-      "font-size:16px;font-weight:700;color:#ff4f00",
-      "color:#8a8478",
+      "%cHey, fellow developer 👋%c\nPress ⌘K (or Ctrl+K) anywhere.\nSource: " + LINKS.source,
+      "font-size:16px;font-weight:700;color:#2ee6d6",
+      "color:#8b8b99",
     );
   }, []);
 
   return (
     <>
+      <ShaderBg />
       <Cursor />
       <ProgressBar />
       <Header d={d} lang={lang} onPalette={() => setPalette(true)} />
-      <YearHud label={d.hud.label} nowYear={year} />
       <main>
-        <Intro d={d} lang={lang} />
-        <Eras d={d} />
-        <NowEditor d={d} />
+        <CodeHero d={d} lang={lang} />
+        <About d={d} />
+        <Work d={d} />
         <Highlights d={d} />
         <Skills d={d} />
         <AiTerminal d={d} />
         <Contact d={d} lang={lang} />
       </main>
-      <footer className="mx-auto flex max-w-7xl flex-col gap-2 border-t border-line px-5 pb-32 pt-8 text-xs text-muted md:flex-row md:justify-between md:px-10 md:pb-10">
-        <span>
-          © {year} Maksym Kalishenko · {d.footer.built}
-        </span>
+      <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-line px-5 pb-32 pt-8 text-xs text-muted md:flex-row md:justify-between md:pb-10">
+        <span>© {year} Maksym Kalishenko · {d.footer.built}</span>
         <a href={LINKS.source} target="_blank" rel="noreferrer" className="hover:text-fg">
           {d.footer.source} ↗
         </a>

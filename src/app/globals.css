@@ -1,46 +1,43 @@
 @import "tailwindcss";
 
-/* Palette A: paper, ink and one signal orange. Dark theme is graphite with the same orange. */
 :root {
-  --bg: #121211;
-  --fg: #efebe2;
-  --ink: #efebe2; /* overlay tint, follows the text colour */
-  --muted: #9a958b;
-  --line: rgba(239, 235, 226, 0.12);
-  --card: rgba(239, 235, 226, 0.04);
-  --glass: rgba(18, 18, 17, 0.72);
-  --logo-bg: #1b1b19;
-  --accent: #ff5a1f;
-  --accent-ink: #121211; /* text placed on the accent */
-  --syn-k: #9a958b;
-  --syn-p: #efebe2;
-  --syn-s: #ff7a45;
-  --syn-n: #6fd3a8;
-  --syn-c: #6c685f;
-  --shadow: rgba(0, 0, 0, 0.45);
-  --grain-blend: screen;
-  --grain-opacity: 0.05;
+  --bg: #07070b;
+  --fg: #ececf1;
+  --ink: #ffffff; /* overlay tint: white on dark, near-black on light */
+  --muted: #8b8b99;
+  --line: rgba(255, 255, 255, 0.08);
+  --card: rgba(255, 255, 255, 0.035);
+  --glass: rgba(12, 12, 18, 0.55);
+  --logo-bg: #0c0b14;
+  --violet: #8b6cff;
+  --cyan: #2ee6d6;
+  --pink: #ff5fa2;
+  --syn-k: #ff7ab2;
+  --syn-p: #7cc4ff;
+  --syn-s: #a5f3a0;
+  --syn-n: #ffc66d;
+  --syn-c: #8b8b99;
+  --shadow: rgba(139, 108, 255, 0.35);
 }
 
 [data-theme="light"] {
-  --bg: #f2efe7;
-  --fg: #121110;
-  --ink: #121110;
-  --muted: #6b665d;
-  --line: rgba(18, 17, 16, 0.12);
-  --card: rgba(18, 17, 16, 0.03);
-  --glass: rgba(242, 239, 231, 0.78);
-  --logo-bg: #faf8f2;
-  --accent: #ff4f00;
-  --accent-ink: #ffffff;
-  --syn-k: #8a8478;
-  --syn-p: #121110;
-  --syn-s: #d43f00;
-  --syn-n: #0a7d5a;
-  --syn-c: #a29d92;
-  --shadow: rgba(60, 40, 10, 0.16);
-  --grain-blend: multiply;
-  --grain-opacity: 0.07;
+  --bg: #f5f4fa;
+  --fg: #15141d;
+  --ink: #15141d;
+  --muted: #5f5e72;
+  --line: rgba(21, 20, 29, 0.1);
+  --card: rgba(21, 20, 29, 0.03);
+  --glass: rgba(255, 255, 255, 0.62);
+  --logo-bg: #ffffff;
+  --violet: #6a48ff;
+  --cyan: #0b9e93;
+  --pink: #e0367d;
+  --syn-k: #c4166b;
+  --syn-p: #1f63c7;
+  --syn-s: #177a2c;
+  --syn-n: #a45c00;
+  --syn-c: #7c7b8f;
+  --shadow: rgba(106, 72, 255, 0.22);
 }
 
 @theme inline {
@@ -49,24 +46,19 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-card: var(--card);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  /* old names kept so earlier components pick up the new palette */
-  --color-violet: var(--accent);
-  --color-cyan: var(--accent);
-  --color-pink: var(--accent);
+  --color-violet: var(--violet);
+  --color-cyan: var(--cyan);
+  --color-pink: var(--pink);
   --color-ink: var(--ink);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-roboto: var(--font-roboto);
 }
 
 html {
   background: var(--bg);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
-  /* no rubber-band bounce at the ends of the page */
+  /* no rubber-band bounce at the ends of the page: it dragged the fixed background along */
   overscroll-behavior-y: none;
 }
 html[data-theme="light"] {
@@ -95,21 +87,9 @@ body {
   overflow-x: hidden;
 }
 
-/* paper grain over everything, drawn once by the GPU as a fixed layer */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: var(--grain-blend);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--violet);
+  color: #fff;
 }
 
 html.lenis,
@@ -120,22 +100,17 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
-/* old class name, now plain ink: the palette has one accent and no gradients */
 .grad-text {
-  color: var(--fg);
-}
-
-.serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  background: linear-gradient(100deg, var(--fg) 0%, var(--violet) 45%, var(--cyan) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .glass {
   background: var(--glass);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid var(--line);
 }
 
@@ -148,7 +123,7 @@ html.lenis body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 108, 255, 0.18), transparent 45%);
   opacity: var(--spot, 0);
   transition: opacity 0.3s;
   z-index: -1;
@@ -183,57 +158,11 @@ html.lenis body {
   scrollbar-width: none;
 }
 
-/* ---------- era 2015: Bootstrap 3 look ---------- */
-.era15 {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color: #333;
-  background: #fff;
-}
-.era15 .navbar {
-  background-image: linear-gradient(to bottom, #3c3c3c 0, #222 100%);
-  border-bottom: 1px solid #080808;
-}
-.era15 .btn {
-  background-image: linear-gradient(to bottom, #5bb75b 0, #419641 100%);
-  border: 1px solid #3e8f3e;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.1);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
-}
-.era15 .jumbo {
-  background-image: linear-gradient(135deg, #2a6ebb 0%, #1b4f8c 100%);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-/* ---------- era 2019: Material ---------- */
-.era19 {
-  font-family: var(--font-roboto), Roboto, Arial, sans-serif;
-  background: #fafafa;
-  color: rgba(0, 0, 0, 0.87);
-}
-.era19 .elev-2 {
-  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
-}
-.era19 .elev-6 {
-  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
-}
-@keyframes ripple {
-  from { transform: scale(0); opacity: 0.35; }
-  to { transform: scale(4); opacity: 0; }
-}
-.ripple {
-  animation: ripple 0.6s ease-out forwards;
-}
-
 @media (pointer: fine) {
   html.has-cursor,
   html.has-cursor a,
   html.has-cursor button {
     cursor: none;
-  }
-  html.has-cursor [contenteditable="true"],
-  html.has-cursor input {
-    cursor: text;
   }
 }
 
