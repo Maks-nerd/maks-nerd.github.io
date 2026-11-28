@@ -10,8 +10,9 @@ export default function Cursor() {
   const [down, setDown] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const rx = useSpring(x, { stiffness: 350, damping: 30, mass: 0.6 });
-  const ry = useSpring(y, { stiffness: 350, damping: 30, mass: 0.6 });
+  // the ring trails the dot on purpose, but only by a hair: enough to feel springy, not laggy
+  const rx = useSpring(x, { stiffness: 900, damping: 45, mass: 0.25 });
+  const ry = useSpring(y, { stiffness: 900, damping: 45, mass: 0.25 });
 
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)").matches;

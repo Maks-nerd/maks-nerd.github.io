@@ -3,12 +3,41 @@
 :root {
   --bg: #07070b;
   --fg: #ececf1;
+  --ink: #ffffff; /* overlay tint: white on dark, near-black on light */
   --muted: #8b8b99;
   --line: rgba(255, 255, 255, 0.08);
   --card: rgba(255, 255, 255, 0.035);
+  --glass: rgba(12, 12, 18, 0.55);
+  --logo-bg: #0c0b14;
   --violet: #8b6cff;
   --cyan: #2ee6d6;
   --pink: #ff5fa2;
+  --syn-k: #ff7ab2;
+  --syn-p: #7cc4ff;
+  --syn-s: #a5f3a0;
+  --syn-n: #ffc66d;
+  --syn-c: #8b8b99;
+  --shadow: rgba(139, 108, 255, 0.35);
+}
+
+[data-theme="light"] {
+  --bg: #f5f4fa;
+  --fg: #15141d;
+  --ink: #15141d;
+  --muted: #5f5e72;
+  --line: rgba(21, 20, 29, 0.1);
+  --card: rgba(21, 20, 29, 0.03);
+  --glass: rgba(255, 255, 255, 0.62);
+  --logo-bg: #ffffff;
+  --violet: #6a48ff;
+  --cyan: #0b9e93;
+  --pink: #e0367d;
+  --syn-k: #c4166b;
+  --syn-p: #1f63c7;
+  --syn-s: #177a2c;
+  --syn-n: #a45c00;
+  --syn-c: #7c7b8f;
+  --shadow: rgba(106, 72, 255, 0.22);
 }
 
 @theme inline {
@@ -20,6 +49,7 @@
   --color-violet: var(--violet);
   --color-cyan: var(--cyan);
   --color-pink: var(--pink);
+  --color-ink: var(--ink);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-mono);
 }
@@ -28,6 +58,25 @@ html {
   background: var(--bg);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
+  /* no rubber-band bounce at the ends of the page: it dragged the fixed background along */
+  overscroll-behavior-y: none;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* theme switch: the new theme grows as a circle from the click point */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%)); }
+  to { clip-path: circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 50%)); }
 }
 
 body {
@@ -59,7 +108,7 @@ html.lenis body {
 }
 
 .glass {
-  background: rgba(12, 12, 18, 0.55);
+  background: var(--glass);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid var(--line);

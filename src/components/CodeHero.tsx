@@ -4,15 +4,16 @@ import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useScro
 import { useRef, useState } from "react";
 import type { Dict, Lang } from "@/content";
 import { LINKS } from "@/content";
+import Logo from "./Logo";
 import Magnetic from "./Magnetic";
 
 type Tok = [string, string?];
 // Hand-tokenised so the highlighting is exact and nothing is shipped for a parser.
-const K = "text-[#ff7ab2]";
-const P = "text-[#7cc4ff]";
-const S = "text-[#a5f3a0]";
-const N = "text-[#ffc66d]";
-const C = "text-[#8b8b99]";
+const K = "text-[var(--syn-k)]";
+const P = "text-[var(--syn-p)]";
+const S = "text-[var(--syn-s)]";
+const N = "text-[var(--syn-n)]";
+const C = "text-[var(--syn-c)]";
 const CODE: Tok[][] = [
   [["const ", K], ["engineer", P], [" = {"]],
   [["  name", P], [": "], ['"Maksym Kalishenko"', S], [","]],
@@ -50,14 +51,14 @@ export default function CodeHero({ d, lang }: { d: Dict; lang: Lang }) {
 
   return (
     <section ref={ref} id="top" className="relative h-[240vh] md:h-[260vh]">
-      <div className="sticky top-0 flex h-dvh flex-col items-center justify-center px-4 [perspective:1400px]">
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center px-4 [perspective:1400px]">
         <motion.p
           className="mb-4 mt-6 font-mono text-xs text-muted md:mt-14 md:text-sm"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          ~/maksym <span className="text-cyan">$</span> npm run build<span className="caret">▍</span>
+          ~/maksym <span className="text-cyan">$</span> bun run build<span className="caret">▍</span>
         </motion.p>
 
         <motion.div
@@ -74,7 +75,7 @@ export default function CodeHero({ d, lang }: { d: Dict; lang: Lang }) {
             ry.set(0);
           }}
         >
-          <div className="glass relative h-[min(560px,calc(100dvh-200px))] min-h-[500px] overflow-hidden rounded-3xl shadow-[0_30px_120px_-20px_rgba(139,108,255,0.35)] md:h-[480px] md:min-h-0">
+          <div className="glass relative h-[min(560px,calc(100svh-200px))] min-h-[500px] overflow-hidden rounded-3xl shadow-[0_30px_120px_-20px_var(--shadow)] md:h-[480px] md:min-h-0">
             {/* window chrome */}
             <div className="absolute inset-x-0 top-0 z-20 flex h-10 items-center gap-2 border-b border-line px-4">
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
@@ -103,7 +104,7 @@ export default function CodeHero({ d, lang }: { d: Dict; lang: Lang }) {
                   transition={{ delay: 0.35 + i * 0.07, duration: 0.4 }}
                   className="whitespace-pre"
                 >
-                  <span className="mr-4 inline-block w-4 select-none text-right text-white/20">{i + 1}</span>
+                  <span className="mr-4 inline-block w-4 select-none text-right text-ink/20">{i + 1}</span>
                   {line.map(([t, c], j) => (
                     <span key={j} className={c}>
                       {t}
@@ -116,7 +117,7 @@ export default function CodeHero({ d, lang }: { d: Dict; lang: Lang }) {
             {/* RENDERED UI layer */}
             <motion.div className="absolute inset-0 flex flex-col justify-center px-5 pb-4 pt-12 md:px-10 md:pt-10" style={{ clipPath: uiClip }}>
               <div className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-violet to-cyan font-mono text-base font-bold text-bg md:h-12 md:w-12 md:text-lg">MK</div>
+                <Logo size={46} animate={done} />
                 <span className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-muted">Kyiv · UTC+2</span>
               </div>
               <h1 className="grad-text mt-4 text-[38px] font-bold leading-[1.02] tracking-tight md:mt-5 md:text-6xl">Maksym Kalishenko</h1>
@@ -124,7 +125,7 @@ export default function CodeHero({ d, lang }: { d: Dict; lang: Lang }) {
               <p className="mt-2 text-[13px] text-muted md:text-sm">{d.hero.summary}</p>
               <div className="mt-4 flex flex-wrap gap-1.5 md:mt-5 md:gap-2">
                 {["React", "Next.js", "TypeScript", "Node.js", "Go", "Claude Code"].map((s) => (
-                  <span key={s} className="rounded-full border border-line bg-white/[0.04] px-3 py-1 text-xs">
+                  <span key={s} className="rounded-full border border-line bg-ink/[0.04] px-3 py-1 text-xs">
                     {s}
                   </span>
                 ))}

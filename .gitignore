@@ -42,3 +42,9 @@ next-env.d.ts
 
 # local tooling
 /.claude/
+
+# files copied from the old session workspace, never publish (CVs contain a phone number)
+/banners/
+/cv/
+/instrukciya.html
+/Інструкція_новий_iPhone.pdf

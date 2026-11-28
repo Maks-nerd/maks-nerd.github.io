@@ -7,7 +7,7 @@ const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 // Flowing aurora made of layered value noise. Mouse gently bends the field.
 const FRAG = `
 precision mediump float;
-uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;
+uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;uniform float l;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -26,6 +26,11 @@ void main(){
  float glow=smoothstep(.38,.9,f)*(.75-uv.y*.35);
  vec3 o=bg+col*glow*.85;
  o*=1.-length(uv-.5)*.5;
+ // light theme: same field, painted as soft pastel washes on paper
+ vec3 paper=vec3(.961,.957,.98);
+ vec3 lo=mix(paper,col*.85+.1,glow*.42);
+ lo*=1.-length(uv-.5)*.08;
+ o=mix(o,lo,l);
  o+= (h(gl_FragCoord.xy+t)-.5)*.018;
  gl_FragColor=vec4(o,1.);
 }`;
@@ -60,14 +65,35 @@ export default function ShaderBg() {
     const uT = gl.getUniformLocation(prog, "t");
     const uM = gl.getUniformLocation(prog, "m");
     const uS = gl.getUniformLocation(prog, "s");
+    const uL = gl.getUniformLocation(prog, "l");
+    // eased 0 → 1 blend between themes so the shader crossfades with the page
+    let light = document.documentElement.dataset.theme === "light" ? 1 : 0;
+    let lightTarget = light;
+    const themeObs = new MutationObserver(() => {
+      lightTarget = document.documentElement.dataset.theme === "light" ? 1 : 0;
+      if (reduce) {
+        light = lightTarget;
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
     let scroll = 0;
+    let lastW = 0;
+    let lastH = 0;
     const resize = () => {
+      // Phones fire resize every time the address bar slides in or out. Re-allocating the canvas then
+      // blanks it for a frame, which is the jitter at the bottom of the page. Ignore height-only nudges.
+      const w = window.innerWidth;
+      const hgt = window.innerHeight;
+      if (w === lastW && Math.abs(hgt - lastH) < 160) return;
+      lastW = w;
+      lastH = hgt;
       // render at reduced resolution: it's a soft blur, nobody can tell, and phones stay cool
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * 0.5;
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(Math.max(hgt, screen.height * 0.9) * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const onMove = (e: PointerEvent) => {
@@ -91,6 +117,8 @@ export default function ShaderBg() {
       gl.uniform1f(uT, reduce ? 20 : (now - start) / 1000);
       gl.uniform2f(uM, mouse.x, mouse.y);
       gl.uniform1f(uS, scroll);
+      light += (lightTarget - light) * 0.12;
+      gl.uniform1f(uL, light);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!reduce && !document.hidden) raf = requestAnimationFrame(frame);
     };
@@ -102,6 +130,7 @@ export default function ShaderBg() {
 
     return () => {
       cancelAnimationFrame(raf);
+      themeObs.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", onScroll);
@@ -109,5 +138,6 @@ export default function ShaderBg() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />;
+  // lvh = the tallest the viewport ever gets, so the canvas never has to grow while the toolbar moves
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed left-0 top-0 -z-10 h-lvh w-full" />;
 }

@@ -140,7 +140,7 @@ export function Work({ d }: { d: Dict }) {
             transition={{ delay: i * 0.05, ease }}
             className="glass relative w-[86vw] shrink-0 snap-center overflow-hidden rounded-3xl p-6"
           >
-            <div className="absolute -right-6 -top-8 font-mono text-[120px] font-bold leading-none text-white/[0.04]">0{i + 1}</div>
+            <div className="absolute -right-6 -top-8 font-mono text-[120px] font-bold leading-none text-ink/[0.04]">0{i + 1}</div>
             <p className="font-mono text-xs text-cyan">{j.period}</p>
             <h3 className="mt-3 text-2xl font-bold">{j.company}</h3>
             <p className="text-sm text-muted">
@@ -156,7 +156,7 @@ export function Work({ d }: { d: Dict }) {
             </ul>
             <div className="mt-5 flex flex-wrap gap-1.5">
               {j.stack.map((s) => (
-                <span key={s} className="rounded-full bg-white/5 px-2.5 py-1 font-mono text-[11px] text-muted">
+                <span key={s} className="rounded-full bg-ink/5 px-2.5 py-1 font-mono text-[11px] text-muted">
                   {s}
                 </span>
               ))}
@@ -336,9 +336,9 @@ export function AiTerminal({ d }: { d: Dict }) {
         className="glass min-h-[230px] rounded-3xl p-5 font-mono text-[13px] leading-7 md:text-sm"
       >
         <div className="mb-3 flex gap-2">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
         </div>
         {shown.map((l, i) => (
           <div key={i} className={l.startsWith("$") ? "text-fg" : "text-cyan"}>

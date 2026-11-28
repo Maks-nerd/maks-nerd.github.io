@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Dict, Lang } from "@/content";
 import { LINKS } from "@/content";
+import Logo from "./Logo";
 
 export const SECTIONS = ["top", "about", "work", "skills", "contact"] as const;
 
@@ -46,6 +47,78 @@ export function switchLang(lang: Lang) {
   location.href = langHref(lang) + location.hash;
 }
 
+/* ---------- theme ---------- */
+export type Theme = "dark" | "light";
+
+export function useTheme(): Theme {
+  const [t, setT] = useState<Theme>("dark");
+  useEffect(() => {
+    const read = () => setT(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+    read();
+    const mo = new MutationObserver(read);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return t;
+}
+
+export function toggleTheme(x?: number, y?: number) {
+  const root = document.documentElement;
+  const next: Theme = root.dataset.theme === "light" ? "dark" : "light";
+  const apply = () => {
+    root.dataset.theme = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f5f4fa" : "#07070b");
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  };
+  const cx = x ?? window.innerWidth - 40;
+  const cy = y ?? 40;
+  root.style.setProperty("--tx", `${cx}px`);
+  root.style.setProperty("--ty", `${cy}px`);
+  root.style.setProperty("--tr", `${Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy))}px`);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (doc.startViewTransition && !reduce) doc.startViewTransition(apply);
+  else apply();
+}
+
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const theme = useTheme();
+  const light = theme === "light";
+  // one toggle lives in the desktop header and one in the phone dock; each needs its own mask id
+  const mask = `moon-${useId().replace(/:/g, "")}`;
+  return (
+    <motion.button
+      whileTap={{ scale: 0.85 }}
+      onClick={(e) => toggleTheme(e.clientX, e.clientY)}
+      className={`grid place-items-center ${className}`}
+      aria-label={light ? "Switch to dark theme" : "Switch to light theme"}
+    >
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] overflow-visible">
+        <mask id={mask}>
+          <rect x="0" y="0" width="24" height="24" fill="white" />
+          <motion.circle r="6" fill="black" initial={false} animate={{ cx: light ? 30 : 17, cy: light ? -6 : 7 }} transition={{ type: "spring", stiffness: 260, damping: 22 }} />
+        </mask>
+        <motion.circle cx="12" cy="12" fill="currentColor" mask={`url(#${mask})`} initial={false} animate={{ r: light ? 5 : 8 }} transition={{ type: "spring", stiffness: 260, damping: 20 }} />
+        <motion.g
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={false}
+          animate={{ opacity: light ? 1 : 0, rotate: light ? 0 : -60, scale: light ? 1 : 0.4 }}
+          style={{ originX: "12px", originY: "12px" }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+        >
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <line key={a} x1="12" y1="2" x2="12" y2="4" transform={`rotate(${a} 12 12)`} />
+          ))}
+        </motion.g>
+      </svg>
+    </motion.button>
+  );
+}
+
 export function ProgressBar() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
@@ -68,18 +141,19 @@ export function Header({ d, lang, onPalette }: { d: Dict; lang: Lang; onPalette:
       transition={{ delay: 0.4, duration: 0.6 }}
       className="fixed inset-x-0 top-4 z-40 mx-auto hidden w-fit items-center gap-1 rounded-full p-1.5 md:flex glass"
     >
-      <a href="#top" className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet to-cyan font-mono text-xs font-bold text-bg">
-        MK
+      <a href="#top" className="grid h-9 w-9 place-items-center" aria-label="Top">
+        <Logo size={36} />
       </a>
       {items.map(([id, label]) => (
         <a key={id} href={`#${id}`} className="relative rounded-full px-4 py-2 text-sm text-muted transition hover:text-fg">
-          {active === id && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
+          {active === id && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-ink/10" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
           <span className={`relative ${active === id ? "text-fg" : ""}`}>{label}</span>
         </a>
       ))}
       <button onClick={() => switchLang(lang)} className="rounded-full px-3 py-2 font-mono text-xs text-muted transition hover:text-fg" aria-label="Switch language">
         <span className={lang === "en" ? "text-fg" : ""}>EN</span> / <span className={lang === "uk" ? "text-fg" : ""}>UA</span>
       </button>
+      <ThemeToggle className="h-9 w-9 rounded-full text-muted transition hover:text-fg" />
       <button onClick={onPalette} className="rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted transition hover:text-fg">
         ⌘K
       </button>
@@ -106,13 +180,14 @@ export function MobileDock({ lang, onPalette }: { lang: Lang; onPalette: () => v
     >
       {SECTIONS.map((id) => (
         <motion.a key={id} href={`#${id}`} whileTap={{ scale: 0.85 }} className="relative grid h-12 flex-1 place-items-center" aria-label={id}>
-          {active === id && <motion.span layoutId="dock-pill" className="absolute inset-1 rounded-2xl bg-white/12" transition={{ type: "spring", stiffness: 420, damping: 30 }} />}
+          {active === id && <motion.span layoutId="dock-pill" className="absolute inset-1 rounded-2xl bg-ink/12" transition={{ type: "spring", stiffness: 420, damping: 30 }} />}
           <svg viewBox="0 0 24 24" className={`relative h-5 w-5 fill-none stroke-[1.8] transition-colors ${active === id ? "stroke-cyan" : "stroke-fg/60"}`} strokeLinecap="round" strokeLinejoin="round">
             {ICONS[id]}
           </svg>
         </motion.a>
       ))}
       <span className="mx-1 h-6 w-px bg-line" />
+      <ThemeToggle className="h-12 w-10 text-fg/80" />
       <motion.button whileTap={{ scale: 0.85 }} onClick={() => switchLang(lang)} className="h-12 w-11 font-mono text-[11px] font-semibold text-fg/80">
         {lang === "en" ? "UA" : "EN"}
       </motion.button>
@@ -147,6 +222,7 @@ export function CommandPalette({ d, lang, open, setOpen }: { d: Dict; lang: Lang
       { id: "cv", label: d.palette.actions.downloadCv, hint: "PDF", run: () => { window.open(LINKS.cv[lang], "_blank"); setOpen(false); } },
       { id: "li", label: d.palette.actions.openLinkedin, hint: "↗", run: () => window.open(LINKS.linkedin, "_blank") },
       { id: "tg", label: d.palette.actions.openTelegram, hint: "↗", run: () => window.open(LINKS.telegram, "_blank") },
+      { id: "theme", label: d.palette.actions.theme, hint: "◐", run: () => { setOpen(false); setTimeout(() => toggleTheme(), 150); } },
       { id: "lang", label: d.palette.actions.switchLang, hint: lang === "en" ? "UA" : "EN", run: () => switchLang(lang) },
       { id: "src", label: d.palette.actions.source, hint: "↗", run: () => window.open(LINKS.source, "_blank") },
     ],
@@ -193,7 +269,7 @@ export function CommandPalette({ d, lang, open, setOpen }: { d: Dict; lang: Lang
             onDragEnd={(_, info) => info.offset.y > 80 && setOpen(false)}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/20 md:hidden" />
+            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-ink/20 md:hidden" />
             <input
               ref={input}
               value={q}
@@ -215,7 +291,7 @@ export function CommandPalette({ d, lang, open, setOpen }: { d: Dict; lang: Lang
                   <button
                     onMouseEnter={() => setSel(i)}
                     onClick={a.run}
-                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-[15px] transition ${i === sel ? "bg-white/10 text-fg" : "text-fg/80"}`}
+                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-[15px] transition ${i === sel ? "bg-ink/10 text-fg" : "text-fg/80"}`}
                   >
                     {a.label}
                     <span className="font-mono text-xs text-muted">{a.hint}</span>

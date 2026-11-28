@@ -15,13 +15,13 @@ Live: https://maks-nerd.github.io
 
 ## Stack
 
-Next.js (static export), React 19, TypeScript, Tailwind CSS 4, Motion, Lenis. Deployed to GitHub Pages by GitHub Actions on every push to `main`.
+Next.js (static export), React 19, TypeScript, Tailwind CSS 4, Motion, Lenis. Built with bun, deployed to GitHub Pages by GitHub Actions on every push to `main`.
 
 ## Run locally
 
 ```bash
-npm install
-npm run dev
+bun install
+bun dev
 ```
 
 Content for both languages lives in `src/content.ts`.

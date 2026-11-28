@@ -29,7 +29,7 @@ export type Dict = {
   skills: { label: string; title: string; groups: { frontend: string; backend: string; data: string } };
   ai: { label: string; title: string; text: string; lines: string[] };
   contact: { label: string; title: string; text: string; email: string; copied: string; cv: string };
-  palette: { placeholder: string; hint: string; goTo: string; actions: { copyEmail: string; switchLang: string; openLinkedin: string; openTelegram: string; downloadCv: string; source: string } };
+  palette: { placeholder: string; hint: string; goTo: string; actions: { copyEmail: string; switchLang: string; theme: string; openLinkedin: string; openTelegram: string; downloadCv: string; source: string } };
   footer: { built: string; source: string };
 };
 
@@ -152,6 +152,7 @@ export const DICT: Record<Lang, Dict> = {
       actions: {
         copyEmail: "Copy email",
         switchLang: "Перейти українською",
+        theme: "Toggle light / dark theme",
         openLinkedin: "Open LinkedIn",
         openTelegram: "Message on Telegram",
         downloadCv: "Download CV",
@@ -278,6 +279,7 @@ export const DICT: Record<Lang, Dict> = {
       actions: {
         copyEmail: "Скопіювати email",
         switchLang: "Switch to English",
+        theme: "Світла / темна тема",
         openLinkedin: "Відкрити LinkedIn",
         openTelegram: "Написати в Telegram",
         downloadCv: "Завантажити CV",
