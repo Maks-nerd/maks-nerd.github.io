@@ -56,7 +56,8 @@ function Word({ w, i, n, p }: { w: string; i: number; n: number; p: MotionValue<
   );
 }
 
-function Counter({ value }: { value: string }) {
+// replay > 0 re-runs the count (on hover), a bit faster than the first time
+function Counter({ value, replay = 0 }: { value: string; replay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const num = parseInt(value, 10);
@@ -64,14 +65,43 @@ function Counter({ value }: { value: string }) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    const c = animate(0, num, { duration: 1.4, ease: "easeOut", onUpdate: (x) => setV(Math.round(x)) });
+    const c = animate(0, num, { duration: replay ? 0.7 : 1.4, ease: "easeOut", onUpdate: (x) => setV(Math.round(x)) });
     return () => c.stop();
-  }, [inView, num]);
+  }, [inView, num, replay]);
   return (
     <span ref={ref}>
       {v}
       {suffix}
     </span>
+  );
+}
+
+function Stat({ i, value, label }: { i: number; value: string; label: string }) {
+  const [replay, setReplay] = useState(0);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.6, ease } }}
+      viewport={{ once: true }}
+      transition={{ type: "spring", stiffness: 400, damping: 24 }}
+      whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.97 }}
+      onHoverStart={() => setReplay((r) => r + 1)}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+      onPointerEnter={(e) => e.currentTarget.style.setProperty("--spot", "1")}
+      onPointerLeave={(e) => e.currentTarget.style.setProperty("--spot", "0")}
+      className="spotlight glass group rounded-3xl p-5 transition-colors hover:border-violet/40 md:p-6"
+      data-cursor
+    >
+      <div className="grad-text origin-left text-4xl font-bold transition-transform duration-300 group-hover:scale-110 md:text-5xl">
+        <Counter value={value} replay={replay} />
+      </div>
+      <div className="mt-2 text-sm text-muted transition-colors group-hover:text-fg">{label}</div>
+    </motion.div>
   );
 }
 
@@ -90,20 +120,7 @@ export function About({ d }: { d: Dict }) {
       </p>
       <div className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {d.about.stats.map((s, i) => (
-          <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.08, duration: 0.6, ease }}
-            whileTap={{ scale: 0.97 }}
-            className="glass rounded-3xl p-5 md:p-6"
-          >
-            <div className="grad-text text-4xl font-bold md:text-5xl">
-              <Counter value={withYears(s.value, years)} />
-            </div>
-            <div className="mt-2 text-sm text-muted">{s.label}</div>
-          </motion.div>
+          <Stat key={s.label} i={i} value={withYears(s.value, years)} label={s.label} />
         ))}
       </div>
     </section>
