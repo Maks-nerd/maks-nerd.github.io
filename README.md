@@ -6,12 +6,14 @@ Live: https://maks-nerd.github.io
 
 ## What's inside
 
-- **Hero that compiles itself.** Scroll and a scanline turns the source code of the page into the rendered UI.
-- WebGL aurora background written as a single fragment shader, rendered at half resolution so phones stay cool.
-- Word-by-word scroll reveal, counters, magnetic buttons, custom cursor, spotlight cards, marquees.
-- ⌘K command palette that becomes a draggable bottom sheet on phones, plus a thumb-friendly dock.
-- English and Ukrainian, static pages for both (`/en/`, `/uk/`).
+- **A time machine.** Scroll from 2015 to today. Every era is drawn the way the web looked back then: a Bootstrap 3 page with a jQuery carousel and a hit counter, a postcard from Budapest, Material cards with real ripples, a live sports dashboard, a shadcn-style SaaS screen. A year odometer follows along.
+- **Live code.** The "Now" section is an editable source file. Change any value and the card re-renders; edits are counted, ⌘S "opens a PR".
+- **Never out of date.** Years of experience and the copyright year are computed in the browser; a monthly CI run refreshes the build-time meta too.
+- Palette: paper, ink and one signal orange, light and dark themes with a circular reveal.
+- ⌘K command palette (a draggable bottom sheet on phones), thumb-friendly dock, EN and UA.
 - Respects `prefers-reduced-motion`.
+
+The first version (aurora background, compiling hero) is kept under the `v1` tag.
 
 ## Stack
 

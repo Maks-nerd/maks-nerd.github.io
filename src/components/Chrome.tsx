@@ -6,7 +6,7 @@ import type { Dict, Lang } from "@/content";
 import { LINKS } from "@/content";
 import Logo from "./Logo";
 
-export const SECTIONS = ["top", "about", "work", "skills", "contact"] as const;
+export const SECTIONS = ["top", "story", "now", "skills", "contact"] as const;
 
 export function useActiveSection() {
   const [active, setActive] = useState<string>("top");
@@ -67,7 +67,7 @@ export function toggleTheme(x?: number, y?: number) {
   const next: Theme = root.dataset.theme === "light" ? "dark" : "light";
   const apply = () => {
     root.dataset.theme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f5f4fa" : "#07070b");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f2efe7" : "#121211");
     try {
       localStorage.setItem("theme", next);
     } catch {}
@@ -129,8 +129,8 @@ export function ProgressBar() {
 export function Header({ d, lang, onPalette }: { d: Dict; lang: Lang; onPalette: () => void }) {
   const active = useActiveSection();
   const items: [string, string][] = [
-    ["about", d.nav.about],
-    ["work", d.nav.work],
+    ["story", d.nav.story],
+    ["now", d.nav.now],
     ["skills", d.nav.skills],
     ["contact", d.nav.contact],
   ];
@@ -164,9 +164,9 @@ export function Header({ d, lang, onPalette }: { d: Dict; lang: Lang; onPalette:
 /* ---------- phone dock: thumb-friendly, springy, always there ---------- */
 const ICONS: Record<string, React.ReactNode> = {
   top: <path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" />,
-  about: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" />,
-  work: <path d="M4 8h16v11H4zM9 8V5h6v3" />,
-  skills: <path d="m8 7-5 5 5 5M16 7l5 5-5 5" />,
+  story: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4.5l3 2" />,
+  now: <path d="m5 8 4 4-4 4m6 1h8" />,
+  skills: <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />,
   contact: <path d="M4 6h16v12H4zm0 0 8 7 8-7" />,
 };
 export function MobileDock({ lang, onPalette }: { lang: Lang; onPalette: () => void }) {
@@ -214,8 +214,8 @@ export function CommandPalette({ d, lang, open, setOpen }: { d: Dict; lang: Lang
   };
   const actions: Action[] = useMemo(
     () => [
-      { id: "about", label: `${d.palette.goTo}: ${d.nav.about}`, hint: "#", run: go("about") },
-      { id: "work", label: `${d.palette.goTo}: ${d.nav.work}`, hint: "#", run: go("work") },
+      { id: "story", label: `${d.palette.goTo}: ${d.nav.story}`, hint: "#", run: go("story") },
+      { id: "now", label: `${d.palette.goTo}: ${d.nav.now}`, hint: "#", run: go("now") },
       { id: "skills", label: `${d.palette.goTo}: ${d.nav.skills}`, hint: "#", run: go("skills") },
       { id: "contact", label: `${d.palette.goTo}: ${d.nav.contact}`, hint: "#", run: go("contact") },
       { id: "email", label: d.palette.actions.copyEmail, hint: "@", run: () => { navigator.clipboard?.writeText(LINKS.email); setOpen(false); } },

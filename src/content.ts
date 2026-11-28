@@ -11,20 +11,52 @@ export const LINKS = {
   cv: { en: "/cv/Maksym-Kalishenko-CV-EN.pdf", uk: "/cv/Maksym-Kalishenko-CV-UA.pdf" },
 };
 
+/* ---------- experience is computed, never typed by hand ---------- */
+export const CAREER_START = new Date(2015, 8, 1); // Sep 2015, first commercial job
+const BREAK_MONTHS = 20; // Aug 2017 – Mar 2019, Budapest
+
+export function experienceYears(now = new Date()) {
+  const months = (now.getFullYear() - CAREER_START.getFullYear()) * 12 + now.getMonth() - CAREER_START.getMonth() - BREAK_MONTHS;
+  return Math.max(1, Math.floor(months / 12));
+}
+/** "{years}" placeholders in copy get the live number */
+export const withYears = (s: string, years: number) => s.replaceAll("{years}", String(years));
+
 export const SKILLS = {
   frontend: ["TypeScript", "React", "Next.js", "Relay", "Apollo GraphQL", "Redux Toolkit", "Tailwind CSS", "shadcn/ui", "Material UI", "Vite", "Chrome extensions"],
   backend: ["Node.js", "NestJS", "Express", "Go", "GraphQL", "gRPC", "REST", "WebSockets", "RabbitMQ", "Prisma"],
   data: ["PostgreSQL", "MySQL", "MongoDB", "DynamoDB", "AWS", "Docker", "Kubernetes", "CI/CD", "Jest", "Cypress", "bun", "rspack", "Biome", "Claude Code"],
 };
 
-type Job = { company: string; role: string; period: string; place: string; stack: string[]; points: string[] };
+export type EraId = "e2015" | "break" | "e2019" | "e2021" | "e2023";
+export type Era = { id: EraId; year: number; period: string; place: string; company: string; role: string; title: string; text: string; points: string[]; stack: string[] };
 
 export type Dict = {
   meta: { title: string; description: string };
-  nav: { about: string; work: string; skills: string; contact: string };
-  hero: { hint: string; compiled: string; role: string; summary: string; ctaContact: string; ctaCv: string; years: string };
-  about: { label: string; text: string; stats: { value: string; label: string }[] };
-  work: { label: string; title: string; swipe: string; jobs: Job[]; earlier: string; earlierText: string };
+  nav: { story: string; now: string; skills: string; contact: string };
+  intro: { kicker: string; role: string; lead: string; travel: string; from: string; to: string; ctaContact: string; ctaCv: string; stats: { value: string; label: string }[] };
+  hud: { label: string };
+  eras: Era[];
+  mock: {
+    e2015: { brand: string; nav: string[]; slides: string[]; more: string; footer: string };
+    e2019: { appbar: string; listings: { title: string; price: string }[]; tour: string };
+    e2021: { title: string; live: string; home: string; away: string; feed: string[] };
+    e2023: { title: string; search: string; tabs: string[]; metric: string; metricValue: string; badge: string };
+    pause: { postcard: string; stamp: string };
+  };
+  now: {
+    label: string;
+    title: string;
+    period: string;
+    text: string;
+    editHint: string;
+    changes: (n: number) => string;
+    reset: string;
+    saved: string;
+    rendered: string;
+    roleLine: string;
+    points: string[];
+  };
   highlights: { label: string; title: string; items: { title: string; text: string }[] };
   skills: { label: string; title: string; groups: { frontend: string; backend: string; data: string } };
   ai: { label: string; title: string; text: string; lines: string[] };
@@ -37,80 +69,119 @@ export const DICT: Record<Lang, Dict> = {
   en: {
     meta: {
       title: "Maksym Kalishenko · Web Tech Lead & Senior Full-Stack Engineer",
-      description: "Web tech lead and senior full-stack engineer with 9+ years of experience. React, Next.js, TypeScript, Node.js, Go.",
+      description: "Web tech lead and senior full-stack engineer with {years}+ years of experience. Scroll through ten years of the web, from jQuery to React 19.",
     },
-    nav: { about: "About", work: "Work", skills: "Skills", contact: "Contact" },
-    hero: {
-      hint: "scroll to compile",
-      compiled: "compiled in 0.9s",
-      role: "Web Tech Lead · Senior Front-End & Full-Stack Engineer",
-      summary: "I build web apps in TypeScript, from the first component to the last microservice.",
+    nav: { story: "Story", now: "Now", skills: "Stack", contact: "Contact" },
+    intro: {
+      kicker: "Web Tech Lead · Senior Full-Stack Engineer",
+      role: "I build web apps in TypeScript, from the first component to the last microservice.",
+      lead: "I've been shipping for the web since 2015. The web changed its look four times since then, and so did my code.",
+      travel: "Scroll to travel through time",
+      from: "2015",
+      to: "now",
       ctaContact: "Let's talk",
       ctaCv: "Download CV",
-      years: "years in production",
-    },
-    about: {
-      label: "About",
-      text: "I'm a front-end and full-stack engineer with 9+ years of commercial experience. React and Next.js on the front end, Node.js or Go behind them, running in the cloud. I've worked for startups and enterprise clients, built a SaaS front end from scratch, mentored engineers and set code standards for large GraphQL-driven UIs. Right now I lead web development at an outstaff company.",
       stats: [
-        { value: "9+", label: "years of commercial experience" },
-        { value: "24", label: "recommendations on LinkedIn" },
-        { value: "5", label: "startup products taken to production" },
-        { value: "85%", label: "of an HR CRM back end written by me" },
+        { value: "{years}+", label: "years in production" },
+        { value: "24", label: "LinkedIn recommendations" },
+        { value: "5", label: "startups taken to production" },
       ],
     },
-    work: {
-      label: "Experience",
-      title: "Where I've shipped",
-      swipe: "swipe",
-      jobs: [
-        {
-          company: "CODEVOG",
-          role: "Web Tech Lead / Senior Developer",
-          period: "2025 — now",
-          place: "Remote",
-          stack: ["React", "TypeScript", "Vite", "Next.js"],
-          points: [
-            "Lead web development on outstaff client projects.",
-            "Build and maintain a B2B web platform and a marketing SaaS product (NDA).",
-            "Use Claude Code daily for writing and reviewing code.",
-          ],
-        },
-        {
-          company: "Freelance",
-          role: "Full-Stack Developer",
-          period: "2025",
-          place: "Kyiv",
-          stack: ["Next.js", "React", "TypeScript", "APIs"],
-          points: ["Full-stack work for clients: front ends plus the back end behind them (APIs, database, deployment)."],
-        },
-        {
-          company: "Sygnal.io",
-          role: "Full-Stack Developer",
-          period: "2023 — 2025",
-          place: "Remote",
-          stack: ["React", "Relay", "Next.js", "Go", "gRPC", "DynamoDB"],
-          points: [
-            "Owned the front end of a SaaS dashboard: auth, users, analytics, product catalog, themes.",
-            "Built the Next.js landing page and a help center with Algolia search.",
-            "Extended Go microservices and led the React 19 migration.",
-          ],
-        },
-        {
-          company: "Dinamicka Development",
-          role: "Full-Stack Developer",
-          period: "2021 — 2023",
-          place: "Kyiv",
-          stack: ["React", "Vue", "NestJS", "Prisma", "RabbitMQ", "Mapbox"],
-          points: [
-            "Shipped a finance CRM and a sports dashboard CRM on time.",
-            "Built a real-time sports analytics dashboard with a video editor.",
-            "Rewrote a legacy Django app as an SPA; wrote ~85% of an HR CRM back end.",
-          ],
-        },
-      ],
-      earlier: "2015 — 2021",
-      earlierText: "Terrapromo, THE CAPITAL, BuildWeb, Web-Dev: corporate and real estate websites, WordPress, WooCommerce, Laravel, Yii2, and my first team of junior developers.",
+    hud: { label: "year" },
+    eras: [
+      {
+        id: "e2015",
+        year: 2015,
+        period: "2015 — 2017",
+        place: "Kremenchuk",
+        company: "Web-Dev → BuildWeb",
+        role: "Frontend & Backend Developer",
+        title: "jQuery, Bootstrap and FTP",
+        text: "My first commercial job. Turnkey responsive websites on WordPress, Joomla and a custom Smarty CMS, deployed by dragging files into FileZilla.",
+        points: ["Responsive sites before it was the default", "WordPress and Joomla themes from scratch", "A custom CMS on Smarty templates"],
+        stack: ["jQuery", "Bootstrap 3", "PHP", "MySQL", "WordPress"],
+      },
+      {
+        id: "break",
+        year: 2017,
+        period: "2017 — 2019",
+        place: "Budapest",
+        company: "",
+        role: "",
+        title: "A pause in Budapest",
+        text: "I moved to Budapest and took a break from work. Good coffee, long walks along the Danube.",
+        points: [],
+        stack: [],
+      },
+      {
+        id: "e2019",
+        year: 2019,
+        period: "2019 — 2021",
+        place: "Kyiv",
+        company: "THE CAPITAL → Terrapromo",
+        role: "Full-Stack Developer",
+        title: "Material cards and real estate",
+        text: "Real estate websites with 3D tours, corporate sites, custom WordPress themes and plugins, WooCommerce, Laravel and Yii2. At Terrapromo I led my first small team of juniors.",
+        points: ["3D imagery for real estate listings", "WooCommerce, Laravel, Yii2, XML and PDF exports", "First team lead role"],
+        stack: ["WordPress", "WooCommerce", "Laravel", "SCSS", "Gulp"],
+      },
+      {
+        id: "e2021",
+        year: 2021,
+        period: "2021 — 2023",
+        place: "Kyiv",
+        company: "Dinamicka Development",
+        role: "Full-Stack Developer",
+        title: "Dashboards that update live",
+        text: "Client projects end to end: a real-time sports analytics dashboard with a video editor, a finance CRM, a Unity ↔ React SDK, and about 85% of the back end for an HR CRM.",
+        points: ["Real-time updates over Socket.IO", "NestJS microservices with RabbitMQ", "Rewrote a legacy Django app as an SPA"],
+        stack: ["React", "Vue", "NestJS", "Prisma", "RabbitMQ", "Mapbox"],
+      },
+      {
+        id: "e2023",
+        year: 2023,
+        period: "2023 — 2025",
+        place: "Remote",
+        company: "Sygnal.io",
+        role: "Full-Stack Developer",
+        title: "A SaaS product, front to back",
+        text: "I owned the front end of a SaaS dashboard, built the Next.js landing page and help center, extended the Go microservices and led the React 19 migration.",
+        points: ["React + Relay + shadcn/ui", "Go services over gRPC, every feature with tests", "bun, rspack and Biome in the toolchain"],
+        stack: ["React 19", "Relay", "Next.js", "Go", "gRPC", "DynamoDB"],
+      },
+    ],
+    mock: {
+      e2015: {
+        brand: "WebStudio",
+        nav: ["Home", "Services", "Portfolio", "Contacts"],
+        slides: ["Responsive design!", "WordPress themes", "SEO friendly"],
+        more: "Learn more »",
+        footer: "© 2015 All rights reserved. Best viewed in Chrome.",
+      },
+      e2019: {
+        appbar: "Real Estate",
+        listings: [
+          { title: "Riverside apartments", price: "from $68 000" },
+          { title: "Park residence", price: "from $95 000" },
+        ],
+        tour: "3D tour",
+      },
+      e2021: { title: "Match analytics", live: "LIVE", home: "Home", away: "Away", feed: ["Shot on target · 63'", "Corner · 61'", "Yellow card · 58'"] },
+      e2023: { title: "Analytics", search: "Search…", tabs: ["Overview", "Products", "Users"], metric: "Active users", metricValue: "12 480", badge: "React 19" },
+      pause: { postcard: "Greetings from Budapest", stamp: "2017" },
+    },
+    now: {
+      label: "Now",
+      title: "Today I lead web development",
+      period: "2025 — now",
+      text: "Web tech lead and senior developer at CODEVOG, on a B2B web platform and a marketing SaaS product (NDA). Before that, a few months of freelance full-stack work.",
+      editHint: "this code is live: click any value and change it",
+      changes: (n) => (n === 1 ? "1 change" : `${n} changes`),
+      reset: "reset",
+      saved: "⌘S · PR #42 opened to maksym/me (just kidding)",
+      rendered: "rendered",
+      roleLine: "Web Tech Lead",
+      points: ["Lead web development on client projects", "React, TypeScript, Vite, Next.js", "Claude Code every day, every line still reviewed"],
     },
     highlights: {
       label: "Highlights",
@@ -129,13 +200,7 @@ export const DICT: Record<Lang, Dict> = {
       label: "AI workflow",
       title: "I ship with an AI pair",
       text: "Claude Code is part of my daily routine: writing features, reviewing pull requests, exploring unfamiliar code. I still read every line before it ships.",
-      lines: [
-        "$ claude \"review this pull request\"",
-        "✓ read 14 files",
-        "✓ found 2 edge cases in useCheckout()",
-        "✓ suggested tests for both",
-        "$ git commit -m \"fix: handle empty cart\"",
-      ],
+      lines: ["$ claude \"review this pull request\"", "✓ read 14 files", "✓ found 2 edge cases in useCheckout()", "✓ suggested tests for both", "$ git commit -m \"fix: handle empty cart\""],
     },
     contact: {
       label: "Contact",
@@ -159,85 +224,124 @@ export const DICT: Record<Lang, Dict> = {
         source: "View source on GitHub",
       },
     },
-    footer: { built: "Built with Next.js, Motion and a WebGL shader. Hosted for free on GitHub Pages.", source: "Source" },
+    footer: { built: "Built with Next.js, Motion and bun. Every era above is plain React and CSS. Hosted for free on GitHub Pages.", source: "Source" },
   },
   uk: {
     meta: {
       title: "Максим Калішенко · Web Tech Lead та Senior Full-Stack інженер",
-      description: "Web tech lead і senior full-stack інженер з досвідом понад 9 років. React, Next.js, TypeScript, Node.js, Go.",
+      description: "Web tech lead і senior full-stack інженер, понад {years} років досвіду. Прогорніть десять років вебу: від jQuery до React 19.",
     },
-    nav: { about: "Про мене", work: "Досвід", skills: "Стек", contact: "Контакти" },
-    hero: {
-      hint: "прокрутіть, щоб скомпілювати",
-      compiled: "скомпільовано за 0.9с",
-      role: "Web Tech Lead · Senior Front-End та Full-Stack інженер",
-      summary: "Створюю вебзастосунки на TypeScript: від першого компонента до останнього мікросервісу.",
+    nav: { story: "Історія", now: "Зараз", skills: "Стек", contact: "Контакти" },
+    intro: {
+      kicker: "Web Tech Lead · Senior Full-Stack інженер",
+      role: "Створюю вебзастосунки на TypeScript: від першого компонента до останнього мікросервісу.",
+      lead: "Роблю веб з 2015 року. Відтоді веб чотири рази змінив свій вигляд, а разом із ним і мій код.",
+      travel: "Прокрутіть, щоб подорожувати в часі",
+      from: "2015",
+      to: "зараз",
       ctaContact: "Написати мені",
       ctaCv: "Завантажити CV",
-      years: "років у продакшні",
-    },
-    about: {
-      label: "Про мене",
-      text: "Я front-end і full-stack інженер з понад 9 роками комерційного досвіду. React і Next.js на фронтенді, Node.js або Go на бекенді, усе це в хмарі. Працював зі стартапами й великими клієнтами, з нуля запускав фронтенд SaaS-продукту, менторив інженерів і встановлював стандарти коду для великих інтерфейсів на GraphQL. Зараз керую веброзробкою в аутстаф-компанії.",
       stats: [
-        { value: "9+", label: "років комерційного досвіду" },
+        { value: "{years}+", label: "років у продакшні" },
         { value: "24", label: "рекомендації в LinkedIn" },
-        { value: "5", label: "стартапів, доведених до продакшну" },
-        { value: "85%", label: "бекенду HR CRM написав я" },
+        { value: "5", label: "стартапів до продакшну" },
       ],
     },
-    work: {
-      label: "Досвід",
-      title: "Де я запускав продукти",
-      swipe: "гортайте",
-      jobs: [
-        {
-          company: "CODEVOG",
-          role: "Web Tech Lead / Senior Developer",
-          period: "2025 — дотепер",
-          place: "Віддалено",
-          stack: ["React", "TypeScript", "Vite", "Next.js"],
-          points: [
-            "Керую веброзробкою на клієнтських аутстаф-проєктах.",
-            "Розробляю B2B-вебплатформу та маркетинговий SaaS-продукт (NDA).",
-            "Щодня пишу й рев'юю код разом із Claude Code.",
-          ],
-        },
-        {
-          company: "Фриланс",
-          role: "Full-Stack Developer",
-          period: "2025",
-          place: "Київ",
-          stack: ["Next.js", "React", "TypeScript", "API"],
-          points: ["Full-stack проєкти для клієнтів: фронтенд і бекенд під ним (API, база даних, деплой)."],
-        },
-        {
-          company: "Sygnal.io",
-          role: "Full-Stack Developer",
-          period: "2023 — 2025",
-          place: "Віддалено",
-          stack: ["React", "Relay", "Next.js", "Go", "gRPC", "DynamoDB"],
-          points: [
-            "Повністю відповідав за фронтенд SaaS-дашборда: авторизація, користувачі, аналітика, каталог, теми.",
-            "Зробив лендинг на Next.js і довідковий центр з пошуком Algolia.",
-            "Розширював Go-мікросервіси й провів міграцію на React 19.",
-          ],
-        },
-        {
-          company: "Dinamicka Development",
-          role: "Full-Stack Developer",
-          period: "2021 — 2023",
-          place: "Київ",
-          stack: ["React", "Vue", "NestJS", "Prisma", "RabbitMQ", "Mapbox"],
-          points: [
-            "Вчасно здав фінансову CRM і CRM зі спортивним дашбордом.",
-            "Зробив спортивний аналітичний дашборд у реальному часі з відеоредактором.",
-            "Переписав застарілий Django-застосунок як SPA; написав ~85% бекенду HR CRM.",
-          ],
-        },
-      ],
-      earlier: "2015 — 2021",
-      earlierText: "Terrapromo, THE CAPITAL, BuildWeb, Web-Dev: корпоративні сайти й сайти нерухомості, WordPress, WooCommerce, Laravel, Yii2 і моя перша команда junior-розробників.",
+    hud: { label: "рік" },
+    eras: [
+      {
+        id: "e2015",
+        year: 2015,
+        period: "2015 — 2017",
+        place: "Кременчук",
+        company: "Web-Dev → BuildWeb",
+        role: "Frontend & Backend Developer",
+        title: "jQuery, Bootstrap і FTP",
+        text: "Моя перша комерційна робота. Адаптивні сайти «під ключ» на WordPress, Joomla та власній CMS на Smarty, деплой перетягуванням файлів у FileZilla.",
+        points: ["Адаптивні сайти, коли це ще не було нормою", "Теми WordPress і Joomla з нуля", "Власна CMS на шаблонах Smarty"],
+        stack: ["jQuery", "Bootstrap 3", "PHP", "MySQL", "WordPress"],
+      },
+      {
+        id: "break",
+        year: 2017,
+        period: "2017 — 2019",
+        place: "Будапешт",
+        company: "",
+        role: "",
+        title: "Пауза в Будапешті",
+        text: "Переїхав до Будапешта й узяв перерву в роботі. Хороша кава, довгі прогулянки вздовж Дунаю.",
+        points: [],
+        stack: [],
+      },
+      {
+        id: "e2019",
+        year: 2019,
+        period: "2019 — 2021",
+        place: "Київ",
+        company: "THE CAPITAL → Terrapromo",
+        role: "Full-Stack Developer",
+        title: "Material-картки й нерухомість",
+        text: "Сайти нерухомості з 3D-турами, корпоративні сайти, власні теми й плагіни WordPress, WooCommerce, Laravel і Yii2. У Terrapromo вперше керував невеликою командою junior-розробників.",
+        points: ["3D-візуалізації для об'єктів нерухомості", "WooCommerce, Laravel, Yii2, експорт у XML і PDF", "Перша роль тимліда"],
+        stack: ["WordPress", "WooCommerce", "Laravel", "SCSS", "Gulp"],
+      },
+      {
+        id: "e2021",
+        year: 2021,
+        period: "2021 — 2023",
+        place: "Київ",
+        company: "Dinamicka Development",
+        role: "Full-Stack Developer",
+        title: "Дашборди, що оновлюються наживо",
+        text: "Клієнтські проєкти від і до: спортивний аналітичний дашборд у реальному часі з відеоредактором, фінансова CRM, SDK Unity ↔ React і близько 85% бекенду HR CRM.",
+        points: ["Оновлення в реальному часі через Socket.IO", "Мікросервіси на NestJS з RabbitMQ", "Переписав застарілий Django-застосунок як SPA"],
+        stack: ["React", "Vue", "NestJS", "Prisma", "RabbitMQ", "Mapbox"],
+      },
+      {
+        id: "e2023",
+        year: 2023,
+        period: "2023 — 2025",
+        place: "Віддалено",
+        company: "Sygnal.io",
+        role: "Full-Stack Developer",
+        title: "SaaS-продукт від фронтенду до бекенду",
+        text: "Повністю відповідав за фронтенд SaaS-дашборда, зробив лендинг і довідковий центр на Next.js, розширював мікросервіси на Go й провів міграцію на React 19.",
+        points: ["React + Relay + shadcn/ui", "Сервіси на Go через gRPC, кожна фіча з тестами", "bun, rspack і Biome в інструментах"],
+        stack: ["React 19", "Relay", "Next.js", "Go", "gRPC", "DynamoDB"],
+      },
+    ],
+    mock: {
+      e2015: {
+        brand: "ВебСтудія",
+        nav: ["Головна", "Послуги", "Портфоліо", "Контакти"],
+        slides: ["Адаптивний дизайн!", "Теми для WordPress", "SEO-оптимізація"],
+        more: "Детальніше »",
+        footer: "© 2015 Усі права захищено. Найкраще у Chrome.",
+      },
+      e2019: {
+        appbar: "Нерухомість",
+        listings: [
+          { title: "ЖК «Над річкою»", price: "від $68 000" },
+          { title: "Парк-резиденс", price: "від $95 000" },
+        ],
+        tour: "3D-тур",
+      },
+      e2021: { title: "Аналітика матчу", live: "НАЖИВО", home: "Господарі", away: "Гості", feed: ["Удар у площину · 63'", "Кутовий · 61'", "Жовта картка · 58'"] },
+      e2023: { title: "Аналітика", search: "Пошук…", tabs: ["Огляд", "Продукти", "Користувачі"], metric: "Активні користувачі", metricValue: "12 480", badge: "React 19" },
+      pause: { postcard: "Привіт із Будапешта", stamp: "2017" },
+    },
+    now: {
+      label: "Зараз",
+      title: "Сьогодні я керую веброзробкою",
+      period: "2025 — дотепер",
+      text: "Web tech lead і senior-розробник у CODEVOG: B2B-вебплатформа та маркетинговий SaaS-продукт (NDA). Перед цим кілька місяців full-stack фрилансу.",
+      editHint: "цей код живий: клікніть будь-яке значення й змініть його",
+      changes: (n) => (n === 1 ? "1 зміна" : n < 5 ? `${n} зміни` : `${n} змін`),
+      reset: "скинути",
+      saved: "⌘S · PR #42 надіслано до maksym/me (жартую)",
+      rendered: "відрендерено",
+      roleLine: "Web Tech Lead",
+      points: ["Керую веброзробкою на клієнтських проєктах", "React, TypeScript, Vite, Next.js", "Claude Code щодня, кожен рядок усе одно рев'юю"],
     },
     highlights: {
       label: "Найкраще",
@@ -256,13 +360,7 @@ export const DICT: Record<Lang, Dict> = {
       label: "Робота з AI",
       title: "Працюю в парі з AI",
       text: "Claude Code — частина мого щоденного процесу: нові фічі, рев'ю пул-реквестів, розбір незнайомого коду. Кожен рядок я все одно читаю перед релізом.",
-      lines: [
-        "$ claude \"переглянь цей пул-реквест\"",
-        "✓ прочитано 14 файлів",
-        "✓ знайдено 2 крайні випадки в useCheckout()",
-        "✓ запропоновано тести для обох",
-        "$ git commit -m \"fix: handle empty cart\"",
-      ],
+      lines: ["$ claude \"переглянь цей пул-реквест\"", "✓ прочитано 14 файлів", "✓ знайдено 2 крайні випадки в useCheckout()", "✓ запропоновано тести для обох", "$ git commit -m \"fix: handle empty cart\""],
     },
     contact: {
       label: "Контакти",
@@ -286,6 +384,6 @@ export const DICT: Record<Lang, Dict> = {
         source: "Код сайту на GitHub",
       },
     },
-    footer: { built: "Зроблено на Next.js, Motion і WebGL-шейдері. Хоститься безкоштовно на GitHub Pages.", source: "Код" },
+    footer: { built: "Зроблено на Next.js, Motion і bun. Кожна епоха вище — звичайні React і CSS. Хоститься безкоштовно на GitHub Pages.", source: "Код" },
   },
 };
