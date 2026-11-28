@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://maks-nerd.github.io"),
   title: "Maksym Kalishenko · Web Tech Lead & Senior Full-Stack Engineer",
   description: "Web tech lead and senior full-stack engineer with 9+ years of experience. React, Next.js, TypeScript, Node.js, Go.",
+  openGraph: { images: [{ url: "/og.png", width: 1200, height: 630 }], type: "website" },
 };
 
 export const viewport: Viewport = {

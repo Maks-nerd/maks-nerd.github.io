@@ -16,7 +16,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: d.meta.title,
     description: d.meta.description,
     alternates: { languages: { en: "/en/", uk: "/uk/" } },
-    openGraph: { title: d.meta.title, description: d.meta.description, url: `/${lang}/`, type: "website" },
+    openGraph: {
+      title: d.meta.title,
+      description: d.meta.description,
+      url: `/${lang}/`,
+      type: "website",
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "Maksym Kalishenko" }],
+    },
+    twitter: { card: "summary_large_image", title: d.meta.title, description: d.meta.description, images: ["/og.png"] },
   };
 }
 
