@@ -1,43 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #07070b;
-  --fg: #ececf1;
+  /* lime: near-monochrome with one acid accent. Old token names kept (violet/cyan/pink) so components need no edits. */
+  --bg: #080906;
+  --fg: #edf0e6;
   --ink: #ffffff; /* overlay tint: white on dark, near-black on light */
-  --muted: #8b8b99;
-  --line: rgba(255, 255, 255, 0.08);
-  --card: rgba(255, 255, 255, 0.035);
-  --glass: rgba(12, 12, 18, 0.55);
-  --logo-bg: #0c0b14;
-  --violet: #8b6cff;
-  --cyan: #2ee6d6;
-  --pink: #ff5fa2;
-  --syn-k: #ff7ab2;
-  --syn-p: #7cc4ff;
-  --syn-s: #a5f3a0;
-  --syn-n: #ffc66d;
-  --syn-c: #8b8b99;
-  --shadow: rgba(139, 108, 255, 0.35);
+  --muted: #8b9083;
+  --line: rgba(237, 240, 230, 0.09);
+  --card: rgba(237, 240, 230, 0.035);
+  --glass: rgba(10, 11, 8, 0.6);
+  --logo-bg: #0d0f0a;
+  --violet: #c6ff3d; /* the lime */
+  --cyan: #4dffb5; /* mint, second stop of gradients */
+  --pink: #e9ff70;
+  --syn-k: #c6ff3d;
+  --syn-p: #e6eadf;
+  --syn-s: #8fe6b0;
+  --syn-n: #f2d36b;
+  --syn-c: #6f7468;
+  --shadow: rgba(198, 255, 61, 0.16);
+  /* shader (aurora) colours */
+  --sh-1: #9be22a;
+  --sh-2: #1fd18f;
+  --sh-3: #e8ff5a;
+  --sh-bg: #080906;
+  --sh-paper: #f2f3ec;
+  --sh-wash: 0.34;
 }
 
 [data-theme="light"] {
-  --bg: #f5f4fa;
-  --fg: #15141d;
-  --ink: #15141d;
-  --muted: #5f5e72;
-  --line: rgba(21, 20, 29, 0.1);
-  --card: rgba(21, 20, 29, 0.03);
+  --bg: #f2f3ec;
+  --fg: #10120c;
+  --ink: #10120c;
+  --muted: #5c6155;
+  --line: rgba(16, 18, 12, 0.1);
+  --card: rgba(16, 18, 12, 0.03);
   --glass: rgba(255, 255, 255, 0.62);
   --logo-bg: #ffffff;
-  --violet: #6a48ff;
-  --cyan: #0b9e93;
-  --pink: #e0367d;
-  --syn-k: #c4166b;
-  --syn-p: #1f63c7;
-  --syn-s: #177a2c;
-  --syn-n: #a45c00;
-  --syn-c: #7c7b8f;
-  --shadow: rgba(106, 72, 255, 0.22);
+  --violet: #3f6b00; /* lime is unreadable on paper, so the light theme uses deep olive */
+  --cyan: #0f7a4a;
+  --pink: #6f8f00;
+  --syn-k: #3f6b00;
+  --syn-p: #10120c;
+  --syn-s: #0f7a4a;
+  --syn-n: #9a5b00;
+  --syn-c: #8a8f83;
+  --shadow: rgba(63, 107, 0, 0.18);
 }
 
 @theme inline {
@@ -80,7 +88,9 @@ html[data-theme="light"] {
 }
 
 body {
-  background: var(--bg);
+  /* transparent on purpose: html already paints --bg, and a body background would sit on top of the
+     fixed WebGL canvas (z-index -10) and hide the aurora completely */
+  background: transparent;
   color: var(--fg);
   font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -89,7 +99,7 @@ body {
 
 ::selection {
   background: var(--violet);
-  color: #fff;
+  color: var(--bg);
 }
 
 html.lenis,
@@ -123,7 +133,7 @@ html.lenis body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(139, 108, 255, 0.18), transparent 45%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--violet) 16%, transparent), transparent 45%);
   opacity: var(--spot, 0);
   transition: opacity 0.3s;
   z-index: -1;

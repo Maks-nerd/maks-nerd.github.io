@@ -42,7 +42,7 @@ export default function Site({ lang }: { lang: Lang }) {
   useEffect(() => {
     console.log(
       "%cHey, fellow developer 👋%c\nPress ⌘K (or Ctrl+K) anywhere.\nSource: " + LINKS.source,
-      "font-size:16px;font-weight:700;color:#2ee6d6",
+      "font-size:16px;font-weight:700;color:#c6ff3d",
       "color:#8b8b99",
     );
   }, []);

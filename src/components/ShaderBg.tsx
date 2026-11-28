@@ -8,6 +8,7 @@ const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const FRAG = `
 precision mediump float;
 uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;uniform float l;
+uniform vec3 c1;uniform vec3 c2;uniform vec3 c3;uniform vec3 bg;uniform vec3 paper;uniform float wash;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -17,18 +18,16 @@ void main(){
  float tt=t*.04;
  vec2 mm=(m-.5)*.35;
  float f=fbm(q*1.6+vec2(tt,-tt)+mm+fbm(q*2.2-tt+s*.6));
- vec3 bg=vec3(.027,.027,.043);
- vec3 c1=vec3(.545,.424,1.);   // violet
- vec3 c2=vec3(.18,.9,.84);     // cyan
- vec3 c3=vec3(1.,.37,.64);     // pink
+ // colours come from CSS variables (--sh-*), so the palette lives in one place
  vec3 col=mix(c1,c2,smoothstep(.35,.75,f+uv.y*.25));
  col=mix(col,c3,smoothstep(.62,.9,fbm(q*1.1+tt*1.3+3.))*.55);
  float glow=smoothstep(.38,.9,f)*(.75-uv.y*.35);
  vec3 o=bg+col*glow*.85;
  o*=1.-length(uv-.5)*.5;
  // light theme: same field, painted as soft pastel washes on paper
- vec3 paper=vec3(.961,.957,.98);
- vec3 lo=mix(paper,col*.85+.1,glow*.42);
+ // a wider, softer mask than the dark theme: on paper a faint glow just disappears
+ float gl=smoothstep(.26,.78,f)*(.95-uv.y*.3);
+ vec3 lo=mix(paper,col,gl*wash);
  lo*=1.-length(uv-.5)*.08;
  o=mix(o,lo,l);
  o+= (h(gl_FragCoord.xy+t)-.5)*.018;
@@ -66,10 +65,29 @@ export default function ShaderBg() {
     const uM = gl.getUniformLocation(prog, "m");
     const uS = gl.getUniformLocation(prog, "s");
     const uL = gl.getUniformLocation(prog, "l");
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    const uC1 = U("c1"), uC2 = U("c2"), uC3 = U("c3"), uBg = U("bg"), uPaper = U("paper"), uWash = U("wash");
+    const hex = (v: string): [number, number, number] => {
+      const h = v.trim().replace("#", "");
+      const n = parseInt(h.length === 3 ? h.replace(/./g, (c) => c + c) : h, 16);
+      return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    };
+    const readColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (k: string) => cs.getPropertyValue(k);
+      gl.uniform3f(uC1, ...hex(v("--sh-1")));
+      gl.uniform3f(uC2, ...hex(v("--sh-2")));
+      gl.uniform3f(uC3, ...hex(v("--sh-3")));
+      gl.uniform3f(uBg, ...hex(v("--sh-bg")));
+      gl.uniform3f(uPaper, ...hex(v("--sh-paper")));
+      gl.uniform1f(uWash, parseFloat(v("--sh-wash")) || 0.42);
+    };
+    readColors();
     // eased 0 → 1 blend between themes so the shader crossfades with the page
     let light = document.documentElement.dataset.theme === "light" ? 1 : 0;
     let lightTarget = light;
     const themeObs = new MutationObserver(() => {
+      readColors();
       lightTarget = document.documentElement.dataset.theme === "light" ? 1 : 0;
       if (reduce) {
         light = lightTarget;
